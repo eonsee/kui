@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="MQTT 入门速成文档">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b2b22"/>
+      <stop offset="1" stop-color="#0b120e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.25" cy="0.15" r="0.8">
+      <stop offset="0" stop-color="#9fc7a2" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#9fc7a2" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#cfe3cf" stroke-opacity="0.07"/>
+    </pattern>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.07"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#glow)"/>
+  <rect width="640" height="360" fill="url(#grid)"/>
+  <path d="M0 300 L640 150" stroke="#9fc7a2" stroke-opacity="0.25"/>
+  <path d="M0 330 L640 180" stroke="#9fc7a2" stroke-opacity="0.12"/>
+  <text x="486" y="312" text-anchor="middle" font-family="'Noto Serif SC','Source Han Serif SC','Songti SC',serif" font-size="250" fill="none" stroke="#cfe3cf" stroke-opacity="0.3">联</text>
+  <rect x="48" y="44" width="9" height="9" fill="#9fc7a2"/>
+  <text x="48" y="300" font-family="ui-monospace,Consolas,monospace" font-size="12" letter-spacing="4" fill="#dbe9db" opacity="0.75">ESSAY / 02</text>
+  <text x="48" y="324" font-family="'Noto Serif SC','Songti SC',serif" font-size="16" fill="#dbe9db" opacity="0.55">MQTT · IoT · Messages</text>
+  <rect width="640" height="360" filter="url(#grain)"/>
+</svg>

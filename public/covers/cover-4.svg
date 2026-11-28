@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="Meinberg-NTP + NetTime 内网时间服务器同步工具使用教程">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#31201a"/>
+      <stop offset="1" stop-color="#140c09"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.3" cy="0.8" r="0.8">
+      <stop offset="0" stop-color="#e08b6f" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#e08b6f" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.08"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#glow)"/>
+  <g fill="none" stroke="#e8a98f">
+    <rect x="372" y="70" width="180" height="180" rx="24" stroke-opacity="0.28"/>
+    <rect x="414" y="112" width="180" height="180" rx="24" stroke-opacity="0.18"/>
+    <rect x="456" y="154" width="120" height="120" rx="18" stroke-opacity="0.12"/>
+  </g>
+  <text x="516" y="312" text-anchor="middle" font-family="'Noto Serif SC','Source Han Serif SC','Songti SC',serif" font-size="250" fill="none" stroke="#e8a98f" stroke-opacity="0.3">时</text>
+  <rect x="48" y="44" width="9" height="9" fill="#e08b6f"/>
+  <text x="48" y="300" font-family="ui-monospace,Consolas,monospace" font-size="12" letter-spacing="4" fill="#f3ddd3" opacity="0.75">ESSAY / 04</text>
+  <text x="48" y="324" font-family="'Noto Serif SC','Songti SC',serif" font-size="16" fill="#f3ddd3" opacity="0.55">NTP · LAN · Sync</text>
+  <rect width="640" height="360" filter="url(#grain)"/>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="苹果美区账号注册最稳方法">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b1b27"/>
+      <stop offset="1" stop-color="#110a0f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.7">
+      <stop offset="0" stop-color="#d8a7c4" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#d8a7c4" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.08"/></feComponentTransfer>
+    </filter>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#glow)"/>
+  <g fill="none" stroke="#e3b7d0">
+    <circle cx="480" cy="176" r="152" stroke-opacity="0.2"/>
+    <circle cx="480" cy="176" r="116" stroke-opacity="0.14"/>
+    <circle cx="480" cy="176" r="80" stroke-opacity="0.1"/>
+    <path d="M480 14 v324 M318 176 h324" stroke-opacity="0.08"/>
+  </g>
+  <text x="480" y="312" text-anchor="middle" font-family="'Noto Serif SC','Source Han Serif SC','Songti SC',serif" font-size="250" fill="none" stroke="#e3b7d0" stroke-opacity="0.3">号</text>
+  <rect x="48" y="44" width="9" height="9" fill="#d8a7c4"/>
+  <text x="48" y="300" font-family="ui-monospace,Consolas,monospace" font-size="12" letter-spacing="4" fill="#f0e2ea" opacity="0.75">ESSAY / 06</text>
+  <text x="48" y="324" font-family="'Noto Serif SC','Songti SC',serif" font-size="16" fill="#f0e2ea" opacity="0.55">Apple ID · US · Signup</text>
+  <rect width="640" height="360" filter="url(#grain)"/>
+</svg>

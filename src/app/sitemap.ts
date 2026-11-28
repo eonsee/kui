@@ -1,0 +1,41 @@
+import type { MetadataRoute } from "next";
+import { posts } from "@/data/posts";
+import { site } from "@/data/site";
+import { locales } from "@/i18n";
+
+const pages = ["", "/blog", "/products", "/about", "/privacy", "/terms"];
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const staticRoutes = locales.flatMap((locale) =>
+    pages.map((page) => ({
+      url: `${site.url}/${locale}${page}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: page === "" ? 1 : 0.7,
+      alternates: {
+        languages: Object.fromEntries(
+          locales.map((item) => [item, `${site.url}/${item}${page}`]),
+        ),
+      },
+    })),
+  );
+
+  const postRoutes = locales.flatMap((locale) =>
+    posts.map((post) => ({
+      url: `${site.url}/${locale}/blog/${post.slug}`,
+      lastModified: new Date(post.date),
+      changeFrequency: "yearly" as const,
+      priority: 0.6,
+      alternates: {
+        languages: Object.fromEntries(
+          locales.map((item) => [
+            item,
+            `${site.url}/${item}/blog/${post.slug}`,
+          ]),
+        ),
+      },
+    })),
+  );
+
+  return [...staticRoutes, ...postRoutes];
+}
