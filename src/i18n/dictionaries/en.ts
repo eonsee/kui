@@ -1,6 +1,6 @@
 const en = {
   meta: {
-    title: "Ma Yekun",
+    title: "oaken",
     description:
       "Personal site of Ma Yekun (oaken): notes on code, writing, and everything in between.",
     pages: {
