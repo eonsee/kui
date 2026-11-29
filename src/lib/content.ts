@@ -62,6 +62,7 @@ export async function getDisplayPosts(locale: Locale): Promise<DisplayPost[]> {
   const displayPosts: DisplayPost[] = [];
 
   for (const article of sortByCreatedAtDesc(articles)) {
+    if (article.status === 0) continue;
     if (!isDisplayableArticle(article)) continue;
 
     const local = getLocalPostByBackendId(article.id);
@@ -136,6 +137,7 @@ export async function getPostPageData(
   // returns the full article content.
   const article = articles.find((item) => item.id === id) ?? null;
 
+  if (article && article.status === 0) return null;
   if (!article && !local) return null;
 
   const apiTitle = (article?.title || "").trim();

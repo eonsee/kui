@@ -102,13 +102,14 @@ export async function getSiteProfile(): Promise<SiteProfile | null> {
 
 export async function getSiteStats(): Promise<SiteStats> {
   const [articles, works] = await Promise.all([getArticles(), getWorks()]);
+  const published = articles.filter((article) => article.status !== 0);
 
   return {
     featured:
-      articles.length > 0
-        ? articles.filter((article) => article.isRecommend === 1).length
+      published.length > 0
+        ? published.filter((article) => article.isRecommend === 1).length
         : null,
-    articles: articles.length > 0 ? articles.length : null,
+    articles: published.length > 0 ? published.length : null,
     projects: works.length > 0 ? works.length : null,
   };
 }
