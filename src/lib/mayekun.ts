@@ -1,17 +1,18 @@
 import { unstable_cache } from "next/cache";
 import { site } from "@/data/site";
-import {
-  getProfileRow,
-  listArticles,
-  listCategories,
-  listWorks,
-} from "@/lib/db/content";
+import { USE_REMOTE_API } from "@/lib/content-source";
 import type {
   BackendArticle,
   BackendCategory,
   BackendProfile,
   BackendWork,
 } from "@/lib/db/types";
+import {
+  getApiArticles,
+  getApiCategories,
+  getApiProfile,
+  getApiWorks,
+} from "./mayekun-api";
 
 export type {
   BackendArticle,
@@ -19,6 +20,8 @@ export type {
   BackendProfile,
   BackendWork,
 } from "@/lib/db/types";
+
+export { USE_REMOTE_API };
 
 const ASSET_BASE = (
   process.env.MAYEKUN_ASSET_BASE || "https://www.mayekun.com"
@@ -44,43 +47,55 @@ export type SiteStats = {
 };
 
 const cachedProfile = unstable_cache(
-  async () => getProfileRow(),
-  ["oaken", "profile"],
+  async () => {
+    const { getProfileRow } = await import("./db/content");
+    return getProfileRow();
+  },
+  ["oaken-db", "profile"],
   { revalidate: REVALIDATE, tags: ["profile"] },
 );
 
 const cachedArticles = unstable_cache(
-  async () => listArticles(),
-  ["oaken", "articles"],
+  async () => {
+    const { listArticles } = await import("./db/content");
+    return listArticles();
+  },
+  ["oaken-db", "articles"],
   { revalidate: REVALIDATE, tags: ["articles"] },
 );
 
 const cachedWorks = unstable_cache(
-  async () => listWorks(),
-  ["oaken", "works"],
+  async () => {
+    const { listWorks } = await import("./db/content");
+    return listWorks();
+  },
+  ["oaken-db", "works"],
   { revalidate: REVALIDATE, tags: ["works"] },
 );
 
 const cachedCategories = unstable_cache(
-  async () => listCategories(),
-  ["oaken", "categories"],
+  async () => {
+    const { listCategories } = await import("./db/content");
+    return listCategories();
+  },
+  ["oaken-db", "categories"],
   { revalidate: REVALIDATE, tags: ["categories"] },
 );
 
 export function getProfile() {
-  return cachedProfile();
+  return USE_REMOTE_API ? getApiProfile() : cachedProfile();
 }
 
 export function getArticles() {
-  return cachedArticles();
+  return USE_REMOTE_API ? getApiArticles() : cachedArticles();
 }
 
 export function getWorks() {
-  return cachedWorks();
+  return USE_REMOTE_API ? getApiWorks() : cachedWorks();
 }
 
 export function getCategories() {
-  return cachedCategories();
+  return USE_REMOTE_API ? getApiCategories() : cachedCategories();
 }
 
 export async function getSiteProfile(): Promise<SiteProfile | null> {

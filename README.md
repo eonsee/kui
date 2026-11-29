@@ -2,7 +2,7 @@
 
 马业坤（oaken）的个人网站，参考 [idoubi.ai](https://idoubi.ai/zh) 的信息架构与视觉风格复刻：首页、博客、作品、关于，支持中英文切换与深色 / 浅色主题。
 
-> 文章、作品、分类与个人信息由项目内置的 SQLite 后台管理（`/admin`），页面 5 分钟 ISR 缓存；数据可从原 mayekun.com SmartAdmin 后台一键迁移。ICP 备案号：桂ICP备2024029466号-3。
+> 文章、作品、分类与个人信息由项目内置的 SQLite 后台管理（`/admin`），页面 5 分钟 ISR 缓存；数据可从原 mayekun.com SmartAdmin 后台一键迁移。Vercel 部署时会自动回退到原 mayekun.com 接口（见下文）。ICP 备案号：桂ICP备2024029466号-3。
 
 ## 技术栈
 
@@ -32,6 +32,7 @@ npm start
 
 ## 数据来源与更新
 
+- **内容来源**：`CONTENT_SOURCE=db` 使用本地 SQLite（默认）；`CONTENT_SOURCE=api` 使用原 mayekun.com SmartAdmin 接口。在 Vercel 上会自动使用 `api`，因为 serverless 运行时无法持久化 SQLite 文件。
 - **存储**：SQLite，默认 `data/oaken.db`（`DATABASE_PATH` 可覆盖）；上传图片在 `data/uploads`（`UPLOAD_DIR` 可覆盖）。这两个目录需要持久化，备份时直接复制 `data/`。
 - **后台**：访问 `/admin` 登录。首次启动会自动创建管理员（默认用户名 `admin`），随机密码写入 `data/.admin-password`，也可用 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 在首次启动前指定。登录后可在「个人信息」页修改密码。
 - **内容管理**：文章（Markdown 正文）、作品、分类、个人信息都可以在后台增删改；保存后会触发重新验证，网站最多 5 分钟内生效。
@@ -45,6 +46,8 @@ npm start
 可用环境变量覆盖：
 
 ```powershell
+$env:CONTENT_SOURCE="db"                 # db 本地库 / api 原接口
+$env:MAYEKUN_API_BASE="https://www.mayekun.com/admin"
 $env:ADMIN_USERNAME="admin"              # 首次启动创建的管理员
 $env:ADMIN_PASSWORD="your-password"      # 不设置则自动生成
 $env:DATABASE_PATH="./data/oaken.db"
@@ -135,9 +138,9 @@ src/lib/
 
 ### 方式 B：自己的服务器（Node + PM2 + Nginx）
 
-### 方式 A：Vercel（不推荐）
+### 方式 A：Vercel（只读站点）
 
-Vercel 的文件系统不持久，SQLite 与本地图片上传会丢失；除非把数据库和存储换成外部服务，否则请使用下面的自建服务器方式。
+Vercel 上会自动把 `CONTENT_SOURCE` 视为 `api`，页面读取原 mayekun.com 接口，可以用来看线上站点；但 SQLite 和本地图片上传不可用，`/admin` 后台无法使用。需要后台时请用下面的自建服务器方式。
 
 ### 方式 B：自己的服务器（Node + PM2 + Nginx）
 

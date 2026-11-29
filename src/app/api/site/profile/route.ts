@@ -1,9 +1,9 @@
-import { getProfileRow } from "@/lib/db/content";
+import { getProfile } from "@/lib/mayekun";
 
 export const dynamic = "force-dynamic";
 
-export function GET() {
-  return Response.json(getProfileRow(), {
+export async function GET() {
+  return Response.json(await getProfile(), {
     headers: { "Cache-Control": "no-store" },
   });
 }

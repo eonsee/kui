@@ -1,9 +1,9 @@
-import { listWorks } from "@/lib/db/content";
+import { getWorks } from "@/lib/mayekun";
 
 export const dynamic = "force-dynamic";
 
-export function GET() {
-  return Response.json(listWorks(), {
+export async function GET() {
+  return Response.json(await getWorks(), {
     headers: { "Cache-Control": "no-store" },
   });
 }

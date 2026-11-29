@@ -1,10 +1,11 @@
-import { listArticles } from "@/lib/db/content";
+import { getArticles } from "@/lib/mayekun";
 
 export const dynamic = "force-dynamic";
 
-export function GET() {
+export async function GET() {
+  const articles = await getArticles();
   return Response.json(
-    listArticles().filter((article) => article.status !== 0),
+    articles.filter((article) => article.status !== 0),
     { headers: { "Cache-Control": "no-store" } },
   );
 }
