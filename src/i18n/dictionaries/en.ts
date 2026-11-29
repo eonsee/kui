@@ -72,15 +72,12 @@ const en = {
     about: "About me",
     more: "Learn more",
     worksTitle: "Selected work",
-    worksSubtitle: "Writing code, building things I enjoy.",
     allWorks: "View all",
     postsTitle: "Recent writing",
-    postsSubtitle: "Notes on engineering, operations, and everyday experiments.",
     allPosts: "Read more",
   },
   works: {
     title: "Selected work",
-    subtitle: "Writing code, building things I enjoy.",
     all: "All",
     dev: "Development",
     other: "Other",
@@ -88,7 +85,6 @@ const en = {
   },
   blog: {
     title: "Blog",
-    subtitle: "Notes on engineering, operations, and everyday experiments.",
     back: "Back to blog",
     toc: "Contents",
     readingTime: "{n} min read",

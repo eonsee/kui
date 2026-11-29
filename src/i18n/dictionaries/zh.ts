@@ -71,15 +71,12 @@ const zh = {
     about: "关于我",
     more: "了解更多",
     worksTitle: "我的作品",
-    worksSubtitle: "写代码，也做点有意思的东西。",
     allWorks: "查看全部",
     postsTitle: "近期文章",
-    postsSubtitle: "记录技术实践、部署运维与日常折腾。",
     allPosts: "阅读更多",
   },
   works: {
     title: "我的作品",
-    subtitle: "写代码，也做点有意思的东西。",
     all: "全部",
     dev: "开发项目",
     other: "其他",
@@ -87,7 +84,6 @@ const zh = {
   },
   blog: {
     title: "博客",
-    subtitle: "记录技术实践、部署运维与日常折腾。",
     back: "返回博客",
     toc: "目录",
     readingTime: "约 {n} 分钟",

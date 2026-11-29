@@ -5,6 +5,7 @@ import { PostCard } from "@/components/post-card";
 import { ProductCard } from "@/components/product-card";
 import { SectionHeading } from "@/components/section-heading";
 import { SocialLinks } from "@/components/social-links";
+import { TypingName } from "@/components/typing-name";
 import { getDisplayPosts, getWorksForLocale } from "@/lib/content";
 import { getSiteProfile, getSiteStats } from "@/lib/mayekun";
 import { site } from "@/data/site";
@@ -60,9 +61,7 @@ export default async function HomePage({ params }: Props) {
               alt={name}
               className="h-44 w-36 rounded-2xl object-cover object-[50%_28%] shadow-xl ring-1 ring-border"
             />
-            <h1 className="mt-8 font-serif text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
-              {name}
-            </h1>
+            <TypingName name={name} />
             <p className="mt-5 text-base font-medium tracking-widest text-muted-foreground uppercase">
               {role}
             </p>
@@ -106,10 +105,7 @@ export default async function HomePage({ params }: Props) {
 
       <section id="products" className="scroll-mt-20 px-4 py-20 sm:py-28">
         <div className="mx-auto max-w-6xl">
-          <SectionHeading
-            title={dict.home.worksTitle}
-            subtitle={dict.home.worksSubtitle}
-          />
+          <SectionHeading title={dict.home.worksTitle} />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {works.map((product) => (
               <ProductCard key={product.slug} product={product} />
@@ -129,10 +125,7 @@ export default async function HomePage({ params }: Props) {
 
       <section id="posts" className="scroll-mt-20 px-4 py-20 sm:py-28">
         <div className="mx-auto max-w-5xl">
-          <SectionHeading
-            title={dict.home.postsTitle}
-            subtitle={dict.home.postsSubtitle}
-          />
+          <SectionHeading title={dict.home.postsTitle} />
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {posts.slice(0, 6).map((post) => (
               <PostCard key={post.slug} post={post} locale={locale} />

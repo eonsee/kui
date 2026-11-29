@@ -45,9 +45,6 @@ export default async function BlogPage({ params }: Props) {
           <h1 className="font-serif text-4xl font-normal tracking-tight sm:text-5xl">
             {dict.blog.title}
           </h1>
-          <p className="mx-auto mt-5 max-w-lg text-muted-foreground">
-            {dict.blog.subtitle}
-          </p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {posts.map((post) => (

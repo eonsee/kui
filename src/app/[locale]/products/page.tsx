@@ -51,9 +51,6 @@ export default async function ProductsPage({ params }: Props) {
           <h1 className="font-serif text-4xl font-normal tracking-tight sm:text-5xl">
             {dict.works.title}
           </h1>
-          <p className="mx-auto mt-5 max-w-lg text-muted-foreground">
-            {dict.works.subtitle}
-          </p>
         </div>
         <ProductsExplorer
           products={products}
