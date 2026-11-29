@@ -1,82 +1,29 @@
 import { unstable_cache } from "next/cache";
 import { site } from "@/data/site";
+import {
+  getProfileRow,
+  listArticles,
+  listCategories,
+  listWorks,
+} from "@/lib/db/content";
+import type {
+  BackendArticle,
+  BackendCategory,
+  BackendProfile,
+  BackendWork,
+} from "@/lib/db/types";
 
-const API_BASE = (
-  process.env.MAYEKUN_API_BASE || "https://www.mayekun.com/admin"
-).replace(/\/$/, "");
+export type {
+  BackendArticle,
+  BackendCategory,
+  BackendProfile,
+  BackendWork,
+} from "@/lib/db/types";
+
 const ASSET_BASE = (
   process.env.MAYEKUN_ASSET_BASE || "https://www.mayekun.com"
 ).replace(/\/$/, "");
 const REVALIDATE = 300;
-const TIMEOUT_MS = 10000;
-
-type ApiEnvelope<T> = {
-  code: number;
-  ok: boolean;
-  msg: string;
-  data: T;
-};
-
-export type PageResult<T> = {
-  pageNum: number;
-  pageSize: number;
-  total: number;
-  pages: number;
-  list: T[];
-  emptyFlag?: boolean;
-};
-
-export type BackendProfile = {
-  id: number;
-  name?: string | null;
-  avatar?: string | null;
-  bio?: string | null;
-  title?: string | null;
-  location?: string | null;
-  email?: string | null;
-  github?: string | null;
-  gitee?: string | null;
-  website?: string | null;
-  twitter?: string | null;
-  weibo?: string | null;
-  juejin?: string | null;
-};
-
-export type BackendArticle = {
-  id: number;
-  title?: string | null;
-  summary?: string | null;
-  content?: string | null;
-  cover?: string | null;
-  categoryId?: number | null;
-  author?: string | null;
-  readTime?: number | null;
-  views?: number | null;
-  isRecommend?: number | null;
-  isTop?: number | null;
-  status?: number | null;
-  createTime?: string | null;
-};
-
-export type BackendWork = {
-  id: number;
-  title?: string | null;
-  description?: string | null;
-  cover?: string | null;
-  images?: string | null;
-  categoryId?: number | null;
-  link?: string | null;
-  github?: string | null;
-  isRecommend?: number | null;
-  createTime?: string | null;
-};
-
-export type BackendCategory = {
-  id: number;
-  name?: string | null;
-  code?: string | null;
-  type?: number | null;
-};
 
 export type SiteProfile = {
   name: string;
@@ -96,79 +43,28 @@ export type SiteStats = {
   projects: number | null;
 };
 
-async function request<T>(
-  path: string,
-  init?: RequestInit,
-): Promise<T | null> {
-  try {
-    const response = await fetch(`${API_BASE}${path}`, {
-      ...init,
-      headers: {
-        "Content-Type": "application/json",
-        ...(init?.headers || {}),
-      },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-      next: { revalidate: REVALIDATE },
-    });
-
-    if (!response.ok) return null;
-
-    const body = (await response.json()) as ApiEnvelope<T>;
-    if (!body || body.code !== 0 || !body.ok) return null;
-    return body.data;
-  } catch {
-    return null;
-  }
-}
-
-async function postList<T>(
-  path: string,
-  body: Record<string, unknown>,
-): Promise<T[]> {
-  const data = await request<PageResult<T>>(path, {
-    method: "POST",
-    body: JSON.stringify(body),
-  });
-  return data?.list ?? [];
-}
-
 const cachedProfile = unstable_cache(
-  () => request<BackendProfile>("/api/web/bProfile/detail/1"),
-  ["mayekun", "profile"],
-  { revalidate: REVALIDATE },
+  async () => getProfileRow(),
+  ["oaken", "profile"],
+  { revalidate: REVALIDATE, tags: ["profile"] },
 );
 
 const cachedArticles = unstable_cache(
-  () =>
-    postList<BackendArticle>("/api/web/bArticle/queryPage", {
-      pageNum: 1,
-      pageSize: 100,
-      searchCount: true,
-    }),
-  ["mayekun", "articles"],
-  { revalidate: REVALIDATE },
+  async () => listArticles(),
+  ["oaken", "articles"],
+  { revalidate: REVALIDATE, tags: ["articles"] },
 );
 
 const cachedWorks = unstable_cache(
-  () =>
-    postList<BackendWork>("/api/web/bWork/queryPage", {
-      pageNum: 1,
-      pageSize: 100,
-      searchCount: true,
-    }),
-  ["mayekun", "works"],
-  { revalidate: REVALIDATE },
+  async () => listWorks(),
+  ["oaken", "works"],
+  { revalidate: REVALIDATE, tags: ["works"] },
 );
 
 const cachedCategories = unstable_cache(
-  () =>
-    postList<BackendCategory>("/api/web/bCategory/queryPage", {
-      pageNum: 1,
-      pageSize: 100,
-      searchCount: true,
-    }),
-  ["mayekun", "categories"],
-  { revalidate: REVALIDATE },
+  async () => listCategories(),
+  ["oaken", "categories"],
+  { revalidate: REVALIDATE, tags: ["categories"] },
 );
 
 export function getProfile() {
@@ -233,14 +129,16 @@ export function resolveAssetUrl(url?: string | null): string | undefined {
   if (!value) return undefined;
   if (value.startsWith("data:")) return value;
 
+  // Uploads managed by this site's own admin backend.
+  if (value.startsWith("/uploads/")) return value;
+
   const isAbsolute = /^(https?:)?\/\//i.test(value);
   if (!isAbsolute && !value.startsWith("/")) return undefined;
 
   try {
     const parsed = new URL(value, ASSET_BASE);
 
-    // The API returns a private storage host for some uploads; it is not
-    // reachable from the public site.
+    // Private storage host left over from the old backend.
     if (parsed.hostname === "172.20.10.9") return undefined;
 
     if (
@@ -303,14 +201,18 @@ export function prepareContent(content: string, title: string): string {
     text = text.slice(heading[0].length);
   }
 
-  // Relative image paths in the CMS content cannot be resolved on this site.
-  text = text.replace(/!\[([^\]]*)\]\((?!https?:\/\/|\/admin\/)[^)]*\)/g, "");
+  // Relative image paths from the old CMS cannot be resolved here; local
+  // uploads and absolute URLs are kept.
+  text = text.replace(
+    /!\[([^\]]*)\]\((?!https?:\/\/|\/admin\/|\/uploads\/)[^)]*\)/g,
+    "",
+  );
   text = text.replace(
     /!\[([^\]]*)\]\(https?:\/\/172\.20\.10\.9[^)]*\)/g,
     "",
   );
   text = text.replace(
-    /<img\b[^>]*src=["'](?!https?:\/\/|\/admin\/)[^"']*["'][^>]*>/gi,
+    /<img\b[^>]*src=["'](?!https?:\/\/|\/admin\/|\/uploads\/)[^"']*["'][^>]*>/gi,
     "",
   );
   text = text.replace(/https?:\/\/api\.mayekun\.com/gi, ASSET_BASE);

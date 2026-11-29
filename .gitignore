@@ -37,3 +37,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# local sqlite database, admin password and uploaded images
+/data/

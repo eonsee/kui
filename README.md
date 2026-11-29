@@ -2,24 +2,26 @@
 
 马业坤（oaken）的个人网站，参考 [idoubi.ai](https://idoubi.ai/zh) 的信息架构与视觉风格复刻：首页、博客、作品、关于，支持中英文切换与深色 / 浅色主题。
 
-> 页面内容优先实时读取 mayekun.com 的后端公开接口，5 分钟缓存；接口不可用时自动回退到本地内容。ICP 备案号：桂ICP备2024029466号-3。
+> 文章、作品、分类与个人信息由项目内置的 SQLite 后台管理（`/admin`），页面 5 分钟 ISR 缓存；数据可从原 mayekun.com SmartAdmin 后台一键迁移。ICP 备案号：桂ICP备2024029466号-3。
 
 ## 技术栈
 
 - [Next.js 16](https://nextjs.org/)（App Router，`/zh`、`/en` 双语，ISR 5 分钟）
 - [React 19](https://react.dev/)
 - [Tailwind CSS 4](https://tailwindcss.com/)
+- [SQLite](https://www.sqlite.org/)（`better-sqlite3`）+ 内置管理后台
 - Markdown 文章（`react-markdown` + `remark-gfm` + `rehype-raw` + `rehype-sanitize`）
-- 数据来源：mayekun.com 的 `bProfile` / `bArticle` / `bWork` / `bCategory` 公开接口
+- 数据来源：本地 `data/oaken.db`，可由原 mayekun.com 的 `bProfile` / `bArticle` / `bWork` / `bCategory` 接口迁移
 
 ## 本地运行
 
 ```powershell
 npm install
+npm run db:import   # 可选：从原 SmartAdmin 后台迁移数据
 npm run dev
 ```
 
-打开 http://localhost:3000 ，会自动跳转到 `/zh` 或 `/en`。
+打开 http://localhost:3000 ，会自动跳转到 `/zh` 或 `/en`。后台位于 http://localhost:3000/admin ，初始密码见 `data/.admin-password`。
 
 生产构建：
 
@@ -30,25 +32,31 @@ npm start
 
 ## 数据来源与更新
 
-- **统计数字**：首页的「精华帖子 / 博客文章 / 项目」由后端数据实时计算 —— 推荐文章数、文章总数、作品总数。
-- **文章列表与详情**：读取 `bArticle/queryPage`。列表接口已经返回完整正文，因此文章详情也直接使用列表数据（后端详情接口目前不可用）。
-- **作品**：读取 `bWork/queryPage`，标题、描述、链接与顺序都以后台为准；封面优先使用后端 `cover`，缺失时使用渐变首字母封面。
-- **个人信息**：关于页的职位、所在地与 GitHub / Gitee / 网站链接读取 `bProfile/detail/1`。
-- **缓存**：以上请求通过 `unstable_cache` 缓存，页面 `revalidate = 300`，后台更新后最多 5 分钟生效。
-- **列表过滤**：博客列表会隐藏标题含「测试」或正文少于 50 字的草稿，避免测试内容出现在首页；统计数字仍按后端全量计算。
-- **接口失败**：所有请求都有超时与失败兜底，会自动回退到 `src/data` 与 `content/posts` 中的本地内容，构建不会因为后端不可用而中断。
-- **图片**：后端返回的 `api.mayekun.com` 地址会自动重写为 `https://www.mayekun.com/admin/upload/...`；私有存储地址或不可访问的头像会回退到 `my.jpg`。
+- **存储**：SQLite，默认 `data/oaken.db`（`DATABASE_PATH` 可覆盖）；上传图片在 `data/uploads`（`UPLOAD_DIR` 可覆盖）。这两个目录需要持久化，备份时直接复制 `data/`。
+- **后台**：访问 `/admin` 登录。首次启动会自动创建管理员（默认用户名 `admin`），随机密码写入 `data/.admin-password`，也可用 `ADMIN_USERNAME` / `ADMIN_PASSWORD` 在首次启动前指定。登录后可在「个人信息」页修改密码。
+- **内容管理**：文章（Markdown 正文）、作品、分类、个人信息都可以在后台增删改；保存后会触发重新验证，网站最多 5 分钟内生效。
+- **统计数字**：首页的「精华帖子 / 博客文章 / 项目」由数据库实时计算——推荐文章数、文章总数、作品总数。
+- **文章列表**：按 `create_time` 倒序。中文文章来自本地数据库；英文文章使用 `content/posts/en/` 的本地翻译，通过 `src/data/posts.ts` 的 `backendId` 与数据库文章对应。
+- **列表过滤**：博客列表会隐藏标题含「测试」或正文少于 50 字的文章；统计数字仍按全量计算。
+- **公开接口**：`/api/site/profile`、`/api/site/articles`、`/api/site/works`、`/api/site/categories` 返回 JSON，供外部消费。
+- **迁移**：`npm run db:import` 从原 SmartAdmin 接口拉取数据，并把封面、头像与正文图片下载到 `data/uploads`。默认只补缺失记录，加 `--force` 覆盖已有记录。
+- **图片**：后台新建内容时可直接上传图片；数据库里以 `/uploads/...` 保存。旧数据里 `api.mayekun.com` 的地址会自动重写为 `MAYEKUN_ASSET_BASE`，私有存储地址会回退到 `my.jpg`。
 
-可用环境变量覆盖接口地址：
+可用环境变量覆盖：
 
 ```powershell
-$env:MAYEKUN_API_BASE="https://www.mayekun.com/admin"
+$env:ADMIN_USERNAME="admin"              # 首次启动创建的管理员
+$env:ADMIN_PASSWORD="your-password"      # 不设置则自动生成
+$env:DATABASE_PATH="./data/oaken.db"
+$env:UPLOAD_DIR="./data/uploads"
 $env:MAYEKUN_ASSET_BASE="https://www.mayekun.com"
 ```
 
 ## 目录结构
 
 ```
+data/                  SQLite 数据库、上传图片、初始管理员密码（已 gitignore）
+scripts/               import-smartadmin.ts 一次性迁移脚本
 content/posts/zh/      中文文章（本地兜底，也是部分文章的清理版本）
 content/posts/en/      英文文章翻译
 public/                头像、文章封面、favicon 等静态资源
@@ -62,6 +70,9 @@ src/app/
     products/          作品列表（分类筛选）
     about/             关于我
     privacy/ terms/    隐私政策与服务条款
+  admin/               内置后台（登录、文章、作品、分类、个人信息）
+  api/site/            公开 JSON 接口
+  uploads/             上传图片访问路由
 src/components/        导航、页脚、卡片、Markdown 渲染、目录、语言切换等
 src/data/
   site.ts              站点名称、社交链接、邮箱、导航
@@ -73,8 +84,12 @@ src/i18n/
   dictionaries/en.ts   英文全站文案
   path.ts              带语言前缀的链接工具
 src/lib/
-  mayekun.ts           后端接口请求、缓存、图片地址与正文清洗
-  content.ts           后端数据与本地中英文内容的合并逻辑
+  mayekun.ts           内容读取、缓存、图片地址与正文清洗
+  content.ts           数据库数据与本地中英文内容的合并逻辑
+  auth.ts              后台会话与登录校验
+  uploads.ts           图片上传与存储
+  password.ts          密码哈希与校验
+  db/                  SQLite 连接、表结构与内容增删改查
 ```
 
 ## 中英文
@@ -82,14 +97,14 @@ src/lib/
 - 路由前缀：`/zh` 与 `/en`，右上角语言按钮可切换，选择会写入 Cookie。
 - 访问 `/` 时会根据 Cookie 自动跳转到之前选择的语言。
 - 界面文案在 `src/i18n/dictionaries/` 中维护。
-- 中文文章直接来自后端；英文文章使用 `content/posts/en/` 的本地翻译，并通过 `src/data/posts.ts` 的 `backendId` 与后端文章对应。
+- 中文文章直接来自本地数据库；英文文章使用 `content/posts/en/` 的本地翻译，并通过 `src/data/posts.ts` 的 `backendId` 与数据库文章对应。
 - 新发布的中文文章会自动出现在中文站点；如果还没有英文翻译，英文列表不会显示它，直接访问英文链接时会显示中文原文并提示暂无英文版本。
 
 ## 新增一篇文章
 
-1. 在 mayekun.com 后台发布文章，最多 5 分钟后中文站点自动同步；
+1. 登录 `/admin`，进入「文章」→「新建文章」，填写标题与 Markdown 正文，按需上传封面后保存；
 2. 如需英文版本，在 `content/posts/en/` 新建同名 Markdown；
-3. 在 `src/data/posts.ts` 增加一条带 `backendId` 的元信息：
+3. 在 `src/data/posts.ts` 增加一条带 `backendId` 的元信息（`backendId` 即后台文章列表里的 ID）：
 
 ```ts
 {
@@ -120,26 +135,42 @@ src/lib/
 
 ### 方式 B：自己的服务器（Node + PM2 + Nginx）
 
-要求：Node.js 20+（推荐 22 LTS）、Nginx、能访问 mayekun.com 后端，项目目录可写 `.next/cache`。
+### 方式 A：Vercel（不推荐）
 
-1. 上传代码到服务器，安装依赖并构建：
+Vercel 的文件系统不持久，SQLite 与本地图片上传会丢失；除非把数据库和存储换成外部服务，否则请使用下面的自建服务器方式。
+
+### 方式 B：自己的服务器（Node + PM2 + Nginx）
+
+要求：Node.js 20+（推荐 22 LTS）、Nginx，项目目录里的 `data/` 与 `.next/cache` 可写。
+
+1. 上传代码到服务器，安装依赖：
 
 ```bash
 cd /var/www/oaken
 npm ci
-npm run build
 ```
 
-2. 配置环境变量（可选，默认已是 mayekun.com）：
+2. （可选）从原 SmartAdmin 后台迁移数据：
+
+```bash
+npm run db:import
+# 覆盖已有记录：npm run db:import -- --force
+```
+
+数据写入 `data/oaken.db`，图片下载到 `data/uploads`。也可以把本地已经迁移好的 `data/` 目录直接上传到服务器。
+
+3. 配置环境变量（生产环境建议设置管理员密码）：
 
 ```bash
 cp .env.example .env.production
-# 编辑 .env.production，按需修改 MAYEKUN_API_BASE / MAYEKUN_ASSET_BASE
+# 编辑 .env.production，至少设置 ADMIN_USERNAME / ADMIN_PASSWORD
+# 首次启动若未设置密码，会生成到 data/.admin-password
 ```
 
-3. 启动服务：
+4. 构建并启动：
 
 ```bash
+npm run build
 npm start -- -p 3000
 ```
 
@@ -152,9 +183,9 @@ pm2 save
 pm2 startup
 ```
 
-`ecosystem.config.cjs` 使用单实例 fork 模式，因为 ISR 缓存写在本地 `.next/cache`。
+`ecosystem.config.cjs` 使用单实例 fork 模式，因为 ISR 缓存和 SQLite 都在本地。
 
-4. 配置 Nginx 反向代理：
+5. 配置 Nginx 反向代理：
 
 ```bash
 cp deploy/nginx.conf.example /etc/nginx/conf.d/oaken.conf
@@ -165,7 +196,7 @@ systemctl reload nginx
 
 示例配置见 `deploy/nginx.conf.example`，HTTPS 可用 `certbot --nginx -d 你的域名` 自动配置。
 
-5. 后续更新：
+6. 后续更新：
 
 ```bash
 cd /var/www/oaken
@@ -175,14 +206,16 @@ npm run build
 pm2 restart oaken
 ```
 
+`data/` 不在 git 里，更新不会覆盖数据库和上传文件；建议定期备份 `data/` 目录。
+
 ### 如果这个域名要直接替换 mayekun.com
 
-- Nginx 必须保留原来的 `/admin/` 与 `/upload/` 反向代理，否则后端接口和文章/作品图片会失效。
+- Nginx 需要保留原来的 `/upload/` 反向代理，否则数据库里仍指向旧站的图片会失效；`/admin` 现在是本站的 Next.js 后台，不要再反代给旧后端。
 - 原来的 `/my.jpg` 需要继续可访问，或者复制到 `public/my.jpg` 并修改 `src/data/site.ts` 与 `src/app/icon.tsx` 中的头像地址。
 - 修改 `src/data/site.ts` 里的 `url` 为新域名（影响 sitemap 和分享卡片）。
-- `MAYEKUN_ASSET_BASE` 保持 `https://www.mayekun.com`，浏览器仍从原站读取上传图片。
+- `MAYEKUN_ASSET_BASE` 保持 `https://www.mayekun.com`，浏览器仍从原站读取尚未迁移的上传图片。
 
-构建时会请求后端；如果服务器暂时访问不到 mayekun.com，会使用本地兜底内容，但实时数据不会更新。
+构建和运行时会读取本地数据库；如果 `data/` 为空，会使用 `src/data` 与 `content/posts` 里的本地兜底内容。
 
 ## 字体
 
