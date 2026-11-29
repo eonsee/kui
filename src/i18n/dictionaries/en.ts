@@ -1,11 +1,11 @@
 const en = {
   meta: {
-    title: "oaken — Full-stack Engineer",
+    title: "Ma Yekun",
     description:
       "Personal site of Ma Yekun (oaken): notes on code, writing, and everything in between.",
     pages: {
       blog: {
-        title: "Blog",
+        title: "Articles",
         description: "Notes on engineering, operations, and everyday experiments.",
       },
       works: {
@@ -35,14 +35,14 @@ const en = {
       { value: "5", label: "Projects" },
     ],
     heroBio: [
-      "I'm Ma Yekun, known online as oaken. I'm a full-stack engineer based in Yulin, Guangxi. Every stage of growth brings something new to love.",
+      "I'm Ma Yekun (oaken), a full-stack engineer based in Yulin, Guangxi. Every stage of growth brings something new to love.",
       "I mostly work with Java, Spring Boot, and Vue, and I also handle server operations, Docker, and Kubernetes deployment. I enjoy tinkering with AI tools.",
       "From code to poetry, from distant mountains to everyday life — every record becomes part of the script of history. This is where I keep my notes on work and life.",
     ],
   },
   header: {
     nav: {
-      blog: "Blog",
+      blog: "Articles",
       works: "Work",
       about: "About",
     },
@@ -84,8 +84,8 @@ const en = {
     empty: "Nothing in this category yet.",
   },
   blog: {
-    title: "Blog",
-    back: "Back to blog",
+    title: "Articles",
+    back: "Back to articles",
     toc: "Contents",
     readingTime: "{n} min read",
     newer: "Newer post",
@@ -96,7 +96,7 @@ const en = {
   about: {
     title: "About me",
     intro: [
-      "I'm Ma Yekun, known online as oaken, a full-stack engineer based in Yulin, Guangxi.",
+      "I'm Ma Yekun (oaken), a full-stack engineer based in Yulin, Guangxi.",
       "I mainly work on Java backends and Vue frontends, and I also handle server operations and deployment. I like breaking complex problems into smaller pieces and turning them into something usable.",
       "The “heavy AI user” label in my title isn't self-deprecation. AI is already part of my daily development workflow: research, coding, planning — almost everything involves it.",
     ],
